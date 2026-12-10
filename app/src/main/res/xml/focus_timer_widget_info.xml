@@ -4,10 +4,10 @@
     android:minHeight="56dp"
     android:minResizeHeight="56dp"
     android:minResizeWidth="110dp"
-    android:minWidth="180dp"
+    android:minWidth="110dp"
     android:previewImage="@drawable/app_logo"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="1"
-    android:targetCellWidth="3"
+    android:targetCellWidth="2"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />
