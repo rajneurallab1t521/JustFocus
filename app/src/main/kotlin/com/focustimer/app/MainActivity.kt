@@ -23,6 +23,8 @@ import com.focustimer.app.ui.main.FocusTimerViewModel
 import com.focustimer.app.ui.theme.FocusTimerTheme
 import com.focustimer.app.util.DistractionFreeManager
 import com.focustimer.app.util.FocusAlarmPlayer
+import com.focustimer.app.util.FocusPrefs
+import com.focustimer.app.widget.FocusTimerWidgetProvider
 
 class MainActivity : ComponentActivity() {
 
@@ -85,6 +87,16 @@ class MainActivity : ComponentActivity() {
                         )
                         viewModel.previousDndFilter = null
                         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    }
+                }
+
+                LaunchedEffect(uiState.effectiveTotalSeconds) {
+                    if (uiState.effectiveTotalSeconds > 0L) {
+                        FocusPrefs.setPresetSeconds(
+                            this@MainActivity,
+                            uiState.effectiveTotalSeconds,
+                        )
+                        FocusTimerWidgetProvider.updateAllWidgets(this@MainActivity)
                     }
                 }
 
