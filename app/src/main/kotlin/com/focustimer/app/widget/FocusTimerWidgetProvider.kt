@@ -1,6 +1,5 @@
 package com.focustimer.app.widget
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -8,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -17,6 +15,7 @@ import com.focustimer.app.R
 import com.focustimer.app.util.DistractionFreeManager
 import com.focustimer.app.util.FocusAlarmPlayer
 import com.focustimer.app.util.FocusPrefs
+import kotlin.math.ceil
 
 class FocusTimerWidgetProvider : AppWidgetProvider() {
 
@@ -33,106 +32,40 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_WIDGET_START -> handleStart(context)
-            ACTION_WIDGET_STOP -> handleStop(context)
-            ACTION_WIDGET_FINISHED -> handleFinished(context)
+            ACTION_WIDGET_START -> FocusWidgetService.startAction(context, FocusWidgetService.ACTION_START)
+            ACTION_WIDGET_REPEAT -> FocusWidgetService.startAction(context, FocusWidgetService.ACTION_REPEAT)
+            ACTION_WIDGET_STOP -> {
+                FocusAlarmPlayer.stop()
+                DistractionFreeManager.restoreDoNotDisturb(
+                    context,
+                    FocusPrefs.getWidgetPreviousDndFilter(context),
+                )
+                FocusPrefs.clearWidgetState(context)
+                FocusWidgetService.startAction(context, FocusWidgetService.ACTION_STOP)
+                updateAllWidgets(context)
+            }
         }
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        cancelFinishAlarm(context)
         FocusAlarmPlayer.stop()
         DistractionFreeManager.restoreDoNotDisturb(
             context,
             FocusPrefs.getWidgetPreviousDndFilter(context),
         )
         FocusPrefs.clearWidgetState(context)
-    }
-
-    private fun handleStart(context: Context) {
-        FocusAlarmPlayer.stop()
-        val presetSeconds = FocusPrefs.getPresetSeconds(context)
-        val durationMs = presetSeconds * 1000L
-        val endElapsedMs = SystemClock.elapsedRealtime() + durationMs
-        val triggerWallMs = System.currentTimeMillis() + durationMs
-        val prevDnd = DistractionFreeManager.enableDoNotDisturb(context)
-        FocusPrefs.saveWidgetRunning(context, endElapsedMs, prevDnd)
-        scheduleFinishAlarm(context, endElapsedMs, triggerWallMs)
-        updateAllWidgets(context)
-    }
-
-    private fun handleStop(context: Context) {
-        cancelFinishAlarm(context)
-        FocusAlarmPlayer.stop()
-        DistractionFreeManager.restoreDoNotDisturb(
-            context,
-            FocusPrefs.getWidgetPreviousDndFilter(context),
-        )
-        FocusPrefs.clearWidgetState(context)
-        updateAllWidgets(context)
-    }
-
-    private fun handleFinished(context: Context) {
-        DistractionFreeManager.restoreDoNotDisturb(
-            context,
-            FocusPrefs.getWidgetPreviousDndFilter(context),
-        )
-        FocusPrefs.markWidgetFinished(context)
-        FocusAlarmPlayer.start(context)
-        updateAllWidgets(context)
-    }
-
-    private fun scheduleFinishAlarm(
-        context: Context,
-        triggerAtElapsedMs: Long,
-        triggerAtWallMs: Long,
-    ) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pending = finishPendingIntent(context)
-        val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            alarmManager.canScheduleExactAlarms()
-        } else {
-            true
-        }
-        if (canExact) {
-            val openAppPending = openAppPendingIntent(context)
-            val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtWallMs, openAppPending)
-            alarmManager.setAlarmClock(alarmClockInfo, pending)
-        } else {
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                triggerAtElapsedMs,
-                pending,
-            )
-        }
-    }
-
-    private fun cancelFinishAlarm(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.cancel(finishPendingIntent(context))
-    }
-
-    private fun finishPendingIntent(context: Context): PendingIntent {
-        val intent = Intent(context, FocusTimerWidgetProvider::class.java).apply {
-            action = ACTION_WIDGET_FINISHED
-        }
-        return PendingIntent.getBroadcast(
-            context,
-            REQ_FINISH,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        context.stopService(Intent(context, FocusWidgetService::class.java))
     }
 
     companion object {
         const val ACTION_WIDGET_START = "com.focustimer.app.widget.ACTION_START"
+        const val ACTION_WIDGET_REPEAT = "com.focustimer.app.widget.ACTION_REPEAT"
         const val ACTION_WIDGET_STOP = "com.focustimer.app.widget.ACTION_STOP"
-        const val ACTION_WIDGET_FINISHED = "com.focustimer.app.widget.ACTION_FINISHED"
         private const val REQ_OPEN_APP = 100
         private const val REQ_START = 101
-        private const val REQ_STOP = 102
-        private const val REQ_FINISH = 103
+        private const val REQ_REPEAT = 102
+        private const val REQ_STOP = 103
 
         fun updateAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -155,10 +88,35 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        private fun formatPresetClock(totalSeconds: Long): String {
-            val mins = totalSeconds / 60L
-            val secs = totalSeconds % 60L
-            return "%02d:%02d".format(mins, secs)
+        private fun broadcastAction(context: Context, action: String, reqCode: Int): PendingIntent {
+            val intent = Intent(context, FocusTimerWidgetProvider::class.java).apply {
+                this.action = action
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                reqCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
+        private fun bindDigits(views: RemoteViews, totalSeconds: Long, textColor: Int) {
+            val clamped = totalSeconds.coerceAtLeast(0L)
+            val mins = (clamped / 60L).coerceAtMost(99L)
+            val secs = clamped % 60L
+            val m1 = (mins / 10L).toString()
+            val m2 = (mins % 10L).toString()
+            val s1 = (secs / 10L).toString()
+            val s2 = (secs % 10L).toString()
+
+            views.setTextViewText(R.id.widget_flap_m1, m1)
+            views.setTextViewText(R.id.widget_flap_m2, m2)
+            views.setTextViewText(R.id.widget_flap_s1, s1)
+            views.setTextViewText(R.id.widget_flap_s2, s2)
+            views.setTextColor(R.id.widget_flap_m1, textColor)
+            views.setTextColor(R.id.widget_flap_m2, textColor)
+            views.setTextColor(R.id.widget_flap_s1, textColor)
+            views.setTextColor(R.id.widget_flap_s2, textColor)
         }
 
         private fun updateAppWidget(
@@ -168,60 +126,46 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_focus_timer)
             views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context))
-
-            val startIntent = Intent(context, FocusTimerWidgetProvider::class.java).apply {
-                action = ACTION_WIDGET_START
-            }
-            val startPending = PendingIntent.getBroadcast(
-                context,
-                REQ_START,
-                startIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_start,
+                broadcastAction(context, ACTION_WIDGET_START, REQ_START),
             )
-            views.setOnClickPendingIntent(R.id.widget_btn_start, startPending)
-
-            val stopIntent = Intent(context, FocusTimerWidgetProvider::class.java).apply {
-                action = ACTION_WIDGET_STOP
-            }
-            val stopPending = PendingIntent.getBroadcast(
-                context,
-                REQ_STOP,
-                stopIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_repeat,
+                broadcastAction(context, ACTION_WIDGET_REPEAT, REQ_REPEAT),
             )
-            views.setOnClickPendingIntent(R.id.widget_btn_stop, stopPending)
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_stop,
+                broadcastAction(context, ACTION_WIDGET_STOP, REQ_STOP),
+            )
 
             val isRunning = FocusPrefs.isWidgetRunning(context)
             val isFinished = FocusPrefs.isWidgetFinished(context)
             val endElapsedMs = FocusPrefs.getWidgetEndElapsedMs(context)
             val nowElapsed = SystemClock.elapsedRealtime()
+            val whiteColor = Color.parseColor("#F8FAFC")
+            val amberColor = Color.parseColor("#F5BC57")
+            val cyanColor = Color.parseColor("#7DD8FF")
 
             if (isRunning && endElapsedMs > nowElapsed) {
-                views.setTextViewText(R.id.widget_status_text, "Focus Mode\nActive")
-                views.setViewVisibility(R.id.widget_preset_text, View.GONE)
-                views.setViewVisibility(R.id.widget_chronometer, View.VISIBLE)
-                views.setChronometerCountDown(R.id.widget_chronometer, true)
-                views.setChronometer(R.id.widget_chronometer, endElapsedMs, null, true)
+                val remainingSec = ceil((endElapsedMs - nowElapsed) / 1000.0).toLong()
+                bindDigits(views, remainingSec, whiteColor)
+                views.setTextColor(R.id.widget_colon, cyanColor)
                 views.setViewVisibility(R.id.widget_btn_start, View.GONE)
+                views.setViewVisibility(R.id.widget_btn_repeat, View.GONE)
                 views.setViewVisibility(R.id.widget_btn_stop, View.VISIBLE)
             } else if (isFinished || (isRunning && endElapsedMs <= nowElapsed)) {
-                views.setTextViewText(R.id.widget_status_text, "Session\nComplete")
-                views.setChronometer(R.id.widget_chronometer, nowElapsed, null, false)
-                views.setViewVisibility(R.id.widget_chronometer, View.GONE)
-                views.setViewVisibility(R.id.widget_preset_text, View.VISIBLE)
-                views.setTextViewText(R.id.widget_preset_text, "00:00")
-                views.setTextColor(R.id.widget_preset_text, Color.parseColor("#F5BC57"))
+                bindDigits(views, 0L, amberColor)
+                views.setTextColor(R.id.widget_colon, amberColor)
                 views.setViewVisibility(R.id.widget_btn_start, View.GONE)
+                views.setViewVisibility(R.id.widget_btn_repeat, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_btn_stop, View.VISIBLE)
             } else {
                 val presetSeconds = FocusPrefs.getPresetSeconds(context)
-                views.setTextViewText(R.id.widget_status_text, "Just Focus\nReady")
-                views.setChronometer(R.id.widget_chronometer, nowElapsed, null, false)
-                views.setViewVisibility(R.id.widget_chronometer, View.GONE)
-                views.setViewVisibility(R.id.widget_preset_text, View.VISIBLE)
-                views.setTextViewText(R.id.widget_preset_text, formatPresetClock(presetSeconds))
-                views.setTextColor(R.id.widget_preset_text, Color.parseColor("#F8FAFC"))
+                bindDigits(views, presetSeconds, whiteColor)
+                views.setTextColor(R.id.widget_colon, cyanColor)
                 views.setViewVisibility(R.id.widget_btn_start, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_btn_repeat, View.GONE)
                 views.setViewVisibility(R.id.widget_btn_stop, View.GONE)
             }
 

@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -39,13 +41,22 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.focustimer.app.widget.ACTION_START" />
+                <action android:name="com.focustimer.app.widget.ACTION_REPEAT" />
                 <action android:name="com.focustimer.app.widget.ACTION_STOP" />
-                <action android:name="com.focustimer.app.widget.ACTION_FINISHED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/focus_timer_widget_info" />
         </receiver>
+
+        <service
+            android:name=".widget.FocusWidgetService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Focus timer countdown and completion alarm" />
+        </service>
     </application>
 
 </manifest>
