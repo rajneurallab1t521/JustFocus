@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -240,19 +242,26 @@ private fun SetupFocusScreen(
     modifier: Modifier = Modifier,
 ) {
     AtmosphericDarkBackground(modifier = modifier) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .safeDrawingPadding(),
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .widthIn(max = 620.dp)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(horizontal = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                 Spacer(modifier = Modifier.height(22.dp))
 
                 // Header with attached Logo + Title
@@ -439,44 +448,45 @@ private fun SetupFocusScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.BottomCenter,
                     ) {
-                        Text(
-                            text = if (uiState.canStart) "Start" else "Enter time",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (uiState.canStart) Color.White else MutedText,
-                            modifier = Modifier.padding(bottom = 14.dp),
-                        )
-                    }
-                }
-
-                // Glowing Cyan Play Button overlapping top of dock
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .shadow(
-                            elevation = if (uiState.canStart) 18.dp else 0.dp,
-                            shape = CircleShape,
-                            ambientColor = CyanGlowStart,
-                            spotColor = CyanGlowStart,
-                        )
-                        .clip(CircleShape)
-                        .background(
-                            brush = if (uiState.canStart) {
-                                Brush.verticalGradient(listOf(CyanGlowStart, CyanGlowEnd))
-                            } else {
-                                SolidColor(Color(0xFF26303D))
-                            },
-                        )
-                        .border(1.5.dp, Color(0x88FFFFFF), CircleShape)
-                        .clickable(enabled = uiState.canStart, onClick = onStartFocus),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PlayTriangleIcon(
-                        tint = if (uiState.canStart) Color(0xFF06131D) else MutedText,
-                        modifier = Modifier
-                            .size(22.dp)
-                            .offset(x = 2.dp),
+                    Text(
+                        text = if (uiState.canStart) "Start" else "Enter time",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (uiState.canStart) Color.White else MutedText,
+                        modifier = Modifier.padding(bottom = 14.dp),
                     )
                 }
+            }
+
+            // Glowing Cyan Play Button overlapping top of dock
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .shadow(
+                        elevation = if (uiState.canStart) 18.dp else 0.dp,
+                        shape = CircleShape,
+                        ambientColor = CyanGlowStart,
+                        spotColor = CyanGlowStart,
+                    )
+                    .clip(CircleShape)
+                    .background(
+                        brush = if (uiState.canStart) {
+                            Brush.verticalGradient(listOf(CyanGlowStart, CyanGlowEnd))
+                        } else {
+                            SolidColor(Color(0xFF26303D))
+                        },
+                    )
+                    .border(1.5.dp, Color(0x88FFFFFF), CircleShape)
+                    .clickable(enabled = uiState.canStart, onClick = onStartFocus),
+                contentAlignment = Alignment.Center,
+            ) {
+                PlayTriangleIcon(
+                    tint = if (uiState.canStart) Color(0xFF06131D) else MutedText,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .offset(x = 2.dp),
+                )
+            }
+        }
             }
         }
     }
@@ -756,6 +766,7 @@ private fun ActiveFocusScreen(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
+                                .widthIn(max = 560.dp)
                                 .fillMaxWidth()
                                 .padding(bottom = 4.dp),
                         ) {

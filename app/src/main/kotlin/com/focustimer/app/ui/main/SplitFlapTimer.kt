@@ -273,11 +273,12 @@ private fun SplitFlapDigitTile(
         }
 
         // Center mechanical split hinge line
+        val hingeHeight = (height * 0.012f).coerceIn(3.dp, 6.dp)
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .height(3.dp)
+                .height(hingeHeight)
                 .background(Color(0xFF05080C)),
         )
     }
