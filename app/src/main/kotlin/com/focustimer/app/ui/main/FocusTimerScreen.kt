@@ -143,7 +143,7 @@ fun FocusTimerScreen(
                 textContentColor = MutedText,
                 title = { Text("Enable Focus Mode Access") },
                 text = {
-                    Text("Allow Do Not Disturb access so Just Focus can block all notifications and distractions while your timer runs.")
+                    Text("Allow Do Not Disturb access so Stay Focus can block all notifications and distractions while your timer runs.")
                 },
                 confirmButton = {
                     TextButton(onClick = onRequestDndPermission) {
@@ -272,7 +272,7 @@ private fun SetupFocusScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.app_logo),
-                        contentDescription = "Just Focus Logo",
+                        contentDescription = "Stay Focus Logo",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(46.dp)
@@ -280,7 +280,7 @@ private fun SetupFocusScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Just Focus",
+                        text = "Stay Focus",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,

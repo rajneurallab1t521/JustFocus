@@ -44,7 +44,7 @@ kotlin {
 }
 
 base {
-  archivesName.set("JustFocus")
+  archivesName.set("StayFocus")
 }
 
 dependencies {

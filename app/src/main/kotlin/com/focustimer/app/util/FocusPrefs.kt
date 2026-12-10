@@ -3,7 +3,7 @@ package com.focustimer.app.util
 import android.content.Context
 
 object FocusPrefs {
-    private const val PREFS_NAME = "just_focus_prefs"
+    private const val PREFS_NAME = "stay_focus_prefs"
     private const val KEY_PRESET_SECONDS = "last_preset_seconds"
     private const val KEY_WIDGET_RUNNING = "widget_is_running"
     private const val KEY_WIDGET_FINISHED = "widget_is_finished"

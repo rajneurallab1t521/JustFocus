@@ -11,86 +11,45 @@
     android:paddingEnd="12dp"
     android:paddingBottom="8dp">
 
-    <!-- 4 Split-Flap Digit Cards (M1 M2 : S1 S2) matching Landscape UI -->
-    <LinearLayout
+    <FrameLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="58dp"
         android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/widget_flap_bg"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
 
         <TextView
-            android:id="@+id/widget_flap_m1"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_flap_bg"
-            android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:text="1"
-            android:textColor="#F8FAFC"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_flap_m2"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_flap_bg"
-            android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:text="5"
-            android:textColor="#F8FAFC"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_colon"
+            android:id="@+id/widget_preset_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:text=":"
-            android:textColor="#7DD8FF"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_flap_s1"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_flap_bg"
+            android:layout_gravity="center"
             android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:text="0"
+            android:letterSpacing="0.08"
+            android:text="15:00"
             android:textColor="#F8FAFC"
-            android:textSize="28sp"
+            android:textSize="32sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/widget_flap_s2"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_flap_bg"
+        <Chronometer
+            android:id="@+id/widget_chronometer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:countDown="true"
             android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:text="0"
+            android:letterSpacing="0.08"
             android:textColor="#F8FAFC"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
-    <!-- Action Icon Buttons -->
     <ImageButton
         android:id="@+id/widget_btn_start"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:layout_marginStart="10dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
         android:background="@drawable/widget_circle_start"
         android:contentDescription="Start Focus"
         android:scaleType="centerInside"
@@ -98,9 +57,9 @@
 
     <ImageButton
         android:id="@+id/widget_btn_repeat"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:layout_marginStart="10dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
         android:background="@drawable/widget_circle_start"
         android:contentDescription="Repeat Focus"
         android:scaleType="centerInside"
@@ -109,8 +68,8 @@
 
     <ImageButton
         android:id="@+id/widget_btn_stop"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="8dp"
         android:background="@drawable/widget_circle_stop"
         android:contentDescription="Stop Focus"
