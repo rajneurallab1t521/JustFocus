@@ -204,8 +204,7 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
             val amberColor = Color.parseColor("#F5BC57")
 
             if (isRunning && endElapsedMs > nowElapsed) {
-                views.setViewVisibility(R.id.widget_preset_text, View.GONE)
-                views.setViewVisibility(R.id.widget_chronometer, View.VISIBLE)
+                views.setDisplayedChild(R.id.widget_view_flipper, 1)
                 views.setChronometerCountDown(R.id.widget_chronometer, true)
                 views.setChronometer(R.id.widget_chronometer, endElapsedMs, "%s", true)
                 views.setViewVisibility(R.id.widget_btn_start, View.GONE)
@@ -213,8 +212,7 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_btn_stop, View.VISIBLE)
             } else if (isFinished || (isRunning && endElapsedMs <= nowElapsed)) {
                 views.setChronometer(R.id.widget_chronometer, nowElapsed, "%s", false)
-                views.setViewVisibility(R.id.widget_chronometer, View.GONE)
-                views.setViewVisibility(R.id.widget_preset_text, View.VISIBLE)
+                views.setDisplayedChild(R.id.widget_view_flipper, 0)
                 views.setTextViewText(R.id.widget_preset_text, "00:00")
                 views.setTextColor(R.id.widget_preset_text, amberColor)
                 views.setViewVisibility(R.id.widget_btn_start, View.GONE)
@@ -223,8 +221,7 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
             } else {
                 val presetSeconds = FocusPrefs.getPresetSeconds(context)
                 views.setChronometer(R.id.widget_chronometer, nowElapsed, "%s", false)
-                views.setViewVisibility(R.id.widget_chronometer, View.GONE)
-                views.setViewVisibility(R.id.widget_preset_text, View.VISIBLE)
+                views.setDisplayedChild(R.id.widget_view_flipper, 0)
                 views.setTextViewText(R.id.widget_preset_text, formatPresetClock(presetSeconds))
                 views.setTextColor(R.id.widget_preset_text, whiteColor)
                 views.setViewVisibility(R.id.widget_btn_start, View.VISIBLE)
